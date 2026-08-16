@@ -1,0 +1,17 @@
+@import "tailwindcss"; 
+body {
+  background: var(--color-bg);
+  color: var(--color-ink);
+  font-family: var(--font-sans);
+}
+@theme {
+  --color-bg: #F7F9FC;
+  --color-surface: #FFFFFF;
+  --color-border: #E1E7EF;
+  --color-ink: #101828;
+  --color-muted: #667085;
+  --color-accent: #059669;
+
+  --font-display: "Space Grotesk", sans-serif;
+  --font-sans: "Inter", sans-serif;
+}
