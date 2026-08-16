@@ -1,0 +1,474 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Rishu Raj Singh — DevOps Engineer</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/tailwindcss/3.4.1/tailwind.min.js"></script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  /* ============================================================
+     THEME TOKENS — "blueprint" (infrastructure-as-code drafting table)
+     Change these 8 values to re-theme the whole site.
+  ============================================================ */
+  :root{
+    --bg:#F3F6FA;        /* page background — pale drafting paper */
+    --paper:#FFFFFF;     /* panel background */
+    --surface-2:#E9F0F6; /* subtle fill */
+    --grid:#DCE6F0;      /* graph-paper grid lines */
+    --border:#C4D3E0;    /* hairline borders */
+    --ink:#15304C;       /* primary text — blueprint ink */
+    --muted:#5B7288;     /* secondary text */
+    --orange:#E2601F;    /* accent — revision stamp / CTA */
+    --teal:#1C8A93;      /* accent — links / success */
+    --green:#2C8C5E;     /* status: passing */
+    --red:#C1443A;       /* status: failing / removed */
+  }
+  *{scroll-behavior:smooth;}
+  body{
+    background:
+      repeating-linear-gradient(0deg, var(--grid) 0 1px, transparent 1px 40px),
+      repeating-linear-gradient(90deg, var(--grid) 0 1px, transparent 1px 40px),
+      var(--bg);
+    color:var(--ink);
+    font-family:'Inter',sans-serif;
+  }
+  .display{font-family:'Space Grotesk',sans-serif;}
+  .mono{font-family:'JetBrains Mono',monospace;}
+  .accent-orange{color:var(--orange);}
+  .accent-teal{color:var(--teal);}
+  .accent-green{color:var(--green);}
+  ::selection{background:var(--orange);color:#fff;}
+
+  /* drafting panel — replaces "terminal window" chrome from v1 */
+  .panel{
+    position:relative;
+    background:var(--paper);
+    border:1px solid var(--border);
+    border-radius:6px;
+    box-shadow:0 12px 30px -18px rgba(21,48,76,.25);
+  }
+  .panel::before,.panel::after{content:'';position:absolute;width:14px;height:14px;pointer-events:none;}
+  .panel::before{top:-1px;left:-1px;border-top:2px solid var(--orange);border-left:2px solid var(--orange);}
+  .panel::after{bottom:-1px;right:-1px;border-bottom:2px solid var(--orange);border-right:2px solid var(--orange);}
+  .panel-bar{
+    display:flex;align-items:center;gap:8px;
+    padding:10px 16px;border-bottom:1px solid var(--border);
+    background:var(--surface-2);border-radius:6px 6px 0 0;
+  }
+
+  .caret{display:inline-block;width:8px;height:1.1em;background:var(--orange);margin-left:2px;animation:blink 1s steps(1) infinite;vertical-align:text-bottom;}
+  @keyframes blink{50%{opacity:0;}}
+
+  /* pipeline spine */
+  .spine-line{position:absolute;left:15px;top:0;bottom:0;width:2px;background:var(--border);}
+  .spine-dot{width:12px;height:12px;border-radius:50%;background:var(--paper);border:2px solid var(--border);transition:all .4s ease;}
+  .spine-dot.active{background:var(--orange);border-color:var(--orange);box-shadow:0 0 0 4px rgba(226,96,31,.15);}
+  .stage-label{transition:color .4s ease;color:var(--muted);}
+  .stage-label.active{color:var(--ink);}
+
+  .reveal{opacity:0;transform:translateY(18px);transition:opacity .6s ease,transform .6s ease;}
+  .reveal.show{opacity:1;transform:translateY(0);}
+
+  .badge{
+    font-family:'JetBrains Mono',monospace;font-size:11px;
+    padding:3px 8px;border-radius:5px;border:1px solid var(--border);
+    color:var(--muted);background:var(--surface-2);
+  }
+  .card-hover{transition:transform .3s ease,border-color .3s ease;}
+  .card-hover:hover{transform:translateY(-4px);border-color:var(--orange);}
+
+  .status-pill{
+    display:inline-flex;align-items:center;gap:6px;font-family:'JetBrains Mono',monospace;font-size:11px;
+    padding:3px 9px;border-radius:20px;background:rgba(44,140,94,.1);color:var(--green);border:1px solid rgba(44,140,94,.3);
+  }
+  .status-pill.fail{background:rgba(193,68,58,.1);color:var(--red);border-color:rgba(193,68,58,.3);}
+  .status-pill .p{width:6px;height:6px;border-radius:50%;background:currentColor;animation:pulse 2s infinite;}
+  @keyframes pulse{0%,100%{opacity:1;}50%{opacity:.35;}}
+
+  /* title-block stamp — signature element, sits on the hero panel */
+  .stamp{
+    border:2px solid var(--ink);border-radius:4px;background:var(--paper);
+    font-family:'JetBrains Mono',monospace;font-size:11px;
+  }
+  .stamp .row{display:flex;justify-content:space-between;padding:5px 10px;border-top:1px solid var(--border);}
+  .stamp .row:first-child{border-top:none;}
+  .stamp .row span:first-child{color:var(--muted);}
+
+  table.revtable{width:100%;border-collapse:collapse;font-size:13px;}
+  table.revtable th{
+    font-family:'JetBrains Mono',monospace;font-size:10px;letter-spacing:.05em;text-transform:uppercase;
+    text-align:left;color:var(--muted);padding:8px 12px;border-bottom:1px solid var(--border);
+  }
+  table.revtable td{padding:10px 12px;border-bottom:1px solid var(--grid);vertical-align:top;}
+  table.revtable tr:last-child td{border-bottom:none;}
+
+  @media (max-width: 900px){ .spine{display:none;} }
+</style>
+</head>
+<body class="antialiased">
+
+<!-- top nav -->
+<nav class="fixed top-0 left-0 right-0 z-40 backdrop-blur-md" style="background:rgba(243,246,250,.85);border-bottom:1px solid var(--border);">
+  <div class="max-w-6xl mx-auto px-6 py-3 flex items-center justify-between">
+    <span class="mono text-sm accent-orange">rishu<span class="text-[var(--muted)]">/devops-portfolio</span></span>
+    <div class="hidden md:flex gap-6 mono text-xs text-[var(--muted)]">
+      <a href="#about" class="hover:text-[var(--ink)] transition">about</a>
+      <a href="#skills" class="hover:text-[var(--ink)] transition">skills</a>
+      <a href="#projects" class="hover:text-[var(--ink)] transition">projects</a>
+      <a href="#changelog" class="hover:text-[var(--ink)] transition">changelog</a>
+      <a href="#experience" class="hover:text-[var(--ink)] transition">experience</a>
+      <a href="#contact" class="hover:text-[var(--ink)] transition">contact</a>
+    </div>
+    <a href="#contact" class="mono text-xs px-3 py-1.5 rounded border border-[var(--orange)] text-[var(--orange)] hover:bg-[var(--orange)] hover:text-white transition">hire_me()</a>
+  </div>
+</nav>
+
+<!-- HERO -->
+<section class="min-h-screen flex items-center px-6 pt-20" id="hero">
+  <div class="max-w-6xl mx-auto w-full grid md:grid-cols-2 gap-12 items-center">
+    <div>
+      <p class="mono text-xs accent-orange tracking-widest mb-4">STATUS: OPEN_TO_WORK</p>
+      <h1 class="display text-4xl md:text-6xl font-bold leading-[1.05] mb-5">Rishu Raj Singh</h1>
+      <p class="text-lg text-[var(--muted)] mb-8 max-w-md">
+        I build the pipelines nobody notices &mdash; until they break. Junior DevOps Engineer focused on CI/CD, containers, and infrastructure that just <span class="accent-teal mono">runs</span>.
+      </p>
+      <div class="flex flex-wrap gap-3">
+        <a href="#projects" class="px-5 py-2.5 rounded-lg text-white font-semibold text-sm hover:opacity-90 transition" style="background:var(--orange);">View Projects</a>
+        <a href="#" class="px-5 py-2.5 rounded-lg border border-[var(--border)] text-sm hover:border-[var(--orange)] transition">Download Resume</a>
+      </div>
+    </div>
+
+    <div class="panel reveal p-5">
+      <div class="mono text-sm leading-7 mb-4" id="typed-out"></div>
+      <!-- title-block stamp: signature element, doubles as bio meta + live version -->
+      <div class="stamp">
+        <div class="row"><span>DRAWN BY</span><span>Rishu Raj Singh</span></div>
+        <div class="row"><span>DISCIPLINE</span><span>DevOps / Infra</span></div>
+        <div class="row"><span>REV</span><span id="stamp-rev" class="accent-orange">v0.0.0</span></div>
+        <div class="row"><span>LAST BUILD</span><span id="stamp-date">—</span></div>
+        <div class="row"><span>SCALE</span><span>1 : 1</span></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- pipeline spine (desktop only) -->
+<div class="spine hidden md:block fixed left-8 top-1/2 -translate-y-1/2 z-30">
+  <div class="relative pl-8" style="height:340px;">
+    <div class="spine-line"></div>
+    <div class="flex flex-col justify-between h-full">
+      <div class="flex items-center gap-3" data-stage="about"><span class="spine-dot"></span><span class="stage-label mono text-[11px]">SOURCE</span></div>
+      <div class="flex items-center gap-3" data-stage="skills"><span class="spine-dot"></span><span class="stage-label mono text-[11px]">BUILD</span></div>
+      <div class="flex items-center gap-3" data-stage="projects"><span class="spine-dot"></span><span class="stage-label mono text-[11px]">TEST</span></div>
+      <div class="flex items-center gap-3" data-stage="changelog"><span class="spine-dot"></span><span class="stage-label mono text-[11px]">RELEASE</span></div>
+      <div class="flex items-center gap-3" data-stage="experience"><span class="spine-dot"></span><span class="stage-label mono text-[11px]">DEPLOY</span></div>
+      <div class="flex items-center gap-3" data-stage="contact"><span class="spine-dot"></span><span class="stage-label mono text-[11px]">MONITOR</span></div>
+    </div>
+  </div>
+</div>
+
+<!-- ABOUT -->
+<section id="about" class="max-w-6xl mx-auto px-6 md:pl-32 py-24">
+  <p class="mono text-xs accent-orange mb-2">01 · SOURCE</p>
+  <h2 class="display text-3xl font-bold mb-8">About</h2>
+  <div class="panel reveal max-w-2xl p-6 mono text-sm leading-8 text-[var(--muted)]">
+    <span class="accent-teal">name:</span> Rishu Raj Singh<br>
+    <span class="accent-teal">role:</span> Junior DevOps Engineer<br>
+    <span class="accent-teal">focus:</span> [CI/CD, Containers, Cloud, IaC]<br>
+    <span class="accent-teal">bio:</span> |<br>
+    &nbsp;&nbsp;Started in sysadmin work, moved into automating<br>
+    &nbsp;&nbsp;everything I used to do by hand. I like systems<br>
+    &nbsp;&nbsp;that fail loudly and recover quietly.<br>
+    <span class="accent-teal">currently:</span> looking for my next team
+  </div>
+</section>
+
+<!-- SKILLS -->
+<section id="skills" class="max-w-6xl mx-auto px-6 md:pl-32 py-24">
+  <p class="mono text-xs accent-orange mb-2">02 · BUILD</p>
+  <h2 class="display text-3xl font-bold mb-10">Skills</h2>
+  <div class="grid sm:grid-cols-2 lg:grid-cols-3 gap-4" id="skills-grid"></div>
+</section>
+
+<!-- PROJECTS -->
+<section id="projects" class="max-w-6xl mx-auto px-6 md:pl-32 py-24">
+  <p class="mono text-xs accent-orange mb-2">03 · TEST</p>
+  <h2 class="display text-3xl font-bold mb-10">Projects</h2>
+  <div class="grid md:grid-cols-2 gap-6" id="projects-grid"></div>
+</section>
+
+<!-- CHANGELOG / COMMITS — new section -->
+<section id="changelog" class="max-w-6xl mx-auto px-6 md:pl-32 py-24">
+  <p class="mono text-xs accent-orange mb-2">04 · RELEASE</p>
+  <div class="flex flex-wrap items-end justify-between gap-4 mb-10">
+    <h2 class="display text-3xl font-bold">Changelog</h2>
+    <div class="flex gap-6">
+      <div>
+        <p class="mono text-[10px] text-[var(--muted)] uppercase tracking-widest">Current version</p>
+        <p class="display text-xl font-semibold accent-orange" id="cl-version">v0.0.0</p>
+      </div>
+      <div>
+        <p class="mono text-[10px] text-[var(--muted)] uppercase tracking-widest">Total commits</p>
+        <p class="display text-xl font-semibold" id="cl-commits">—</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- milestone revisions: edit this array by hand for big updates -->
+  <div class="panel reveal overflow-x-auto mb-8">
+    <div class="panel-bar"><span class="mono text-xs text-[var(--muted)]">revisions.table — milestones</span></div>
+    <table class="revtable">
+      <thead><tr><th>Rev</th><th>Date</th><th>Description</th></tr></thead>
+      <tbody id="rev-table-body"></tbody>
+    </table>
+  </div>
+
+  <!-- live feed: pulled from GitHub automatically, no manual edits needed -->
+  <div class="panel reveal overflow-x-auto">
+    <div class="panel-bar">
+      <span class="mono text-xs text-[var(--muted)]">recent_activity.log — live from GitHub</span>
+      <span class="status-pill ml-auto" id="gh-status"><span class="p"></span>syncing</span>
+    </div>
+    <div class="p-5 mono text-xs leading-7 text-[var(--muted)]" id="commit-feed">Loading commit history…</div>
+  </div>
+  <p class="mono text-[11px] text-[var(--muted)] mt-3">
+    ↳ pulls live from <span id="gh-repo-label">github.com/USERNAME/REPO</span>. Set <code class="badge">GITHUB_USER</code> / <code class="badge">GITHUB_REPO</code> near the bottom of the file to your own repo.
+  </p>
+</section>
+
+<!-- EXPERIENCE -->
+<section id="experience" class="max-w-6xl mx-auto px-6 md:pl-32 py-24">
+  <p class="mono text-xs accent-orange mb-2">05 · DEPLOY</p>
+  <h2 class="display text-3xl font-bold mb-10">Experience &amp; Certifications</h2>
+  <div class="panel reveal max-w-2xl">
+    <div class="panel-bar"><span class="mono text-xs text-[var(--muted)]">deploy.log</span></div>
+    <div class="p-6 mono text-xs leading-7 text-[var(--muted)]" id="log-lines"></div>
+  </div>
+</section>
+
+<!-- CONTACT -->
+<section id="contact" class="max-w-6xl mx-auto px-6 md:pl-32 py-24">
+  <p class="mono text-xs accent-orange mb-2">06 · MONITOR</p>
+  <h2 class="display text-3xl font-bold mb-3">Contact</h2>
+  <p class="text-[var(--muted)] mb-8 max-w-md">Listening on all channels below. Average response time: under 24h.</p>
+
+  <div class="panel reveal max-w-2xl">
+    <div class="panel-bar">
+      <span class="mono text-xs text-[var(--muted)]">send_message.sh</span>
+      <span class="status-pill ml-auto"><span class="p"></span>online</span>
+    </div>
+    <form class="p-6 space-y-4" onsubmit="event.preventDefault(); this.reset(); alert('Message queued. (Wire this up to Netlify Forms or EmailJS.)');">
+      <div>
+        <label class="mono text-xs text-[var(--muted)] block mb-1">--name</label>
+        <input required class="w-full bg-[var(--surface-2)] border border-[var(--border)] rounded-md px-3 py-2 text-sm mono focus:outline-none focus:border-[var(--orange)]" placeholder="jane_doe">
+      </div>
+      <div>
+        <label class="mono text-xs text-[var(--muted)] block mb-1">--email</label>
+        <input required type="email" class="w-full bg-[var(--surface-2)] border border-[var(--border)] rounded-md px-3 py-2 text-sm mono focus:outline-none focus:border-[var(--orange)]" placeholder="jane@company.com">
+      </div>
+      <div>
+        <label class="mono text-xs text-[var(--muted)] block mb-1">--message</label>
+        <textarea required rows="4" class="w-full bg-[var(--surface-2)] border border-[var(--border)] rounded-md px-3 py-2 text-sm mono focus:outline-none focus:border-[var(--orange)]" placeholder="Let's talk about..."></textarea>
+      </div>
+      <button class="px-5 py-2.5 rounded-lg text-white font-semibold text-sm mono hover:opacity-90 transition" style="background:var(--orange);">$ ./send</button>
+    </form>
+  </div>
+
+  <div class="flex gap-5 mt-8 mono text-sm">
+    <a href="#" class="text-[var(--muted)] hover:text-[var(--orange)] transition">github</a>
+    <a href="#" class="text-[var(--muted)] hover:text-[var(--orange)] transition">linkedin</a>
+    <a href="#" class="text-[var(--muted)] hover:text-[var(--orange)] transition">email</a>
+  </div>
+</section>
+
+<footer class="text-center py-10 mono text-xs text-[var(--muted)] border-t border-[var(--border)]">
+  built with react · tailwind · deployed on netlify — exit code 0
+</footer>
+
+<script>
+/* ============================================================
+   CONFIG — edit these two lines to point at your own GitHub repo.
+   The changelog section below fetches commit count + recent
+   commits live from the GitHub REST API (no backend needed).
+============================================================ */
+const GITHUB_USER = 'YOUR_GITHUB_USERNAME';
+const GITHUB_REPO  = 'YOUR_PORTFOLIO_REPO';
+
+document.getElementById('gh-repo-label').textContent = `github.com/${GITHUB_USER}/${GITHUB_REPO}`;
+
+// ---- typed hero terminal ----
+const lines = [
+  { p: '$ whoami', d: 400 },
+  { p: 'rishu_raj_singh', c: true, d: 300 },
+  { p: '$ cat role.txt', d: 400 },
+  { p: 'Junior DevOps Engineer', c: true, d: 300 },
+  { p: '$ ./deploy_career.sh --env=production', d: 500 },
+  { p: 'Build passing ✓', c: true, cls:'accent-green', d: 0 },
+];
+const out = document.getElementById('typed-out');
+let li = 0, ci = 0, activeSpan = null;
+function typeNext(){
+  if(li >= lines.length){ out.innerHTML += '<span class="caret"></span>'; return; }
+  const line = lines[li];
+  const text = line.p;
+  if(ci === 0){
+    if(li > 0) out.appendChild(document.createElement('br'));
+    activeSpan = document.createElement('span');
+    activeSpan.className = line.c ? (line.cls || 'accent-teal') : '';
+    activeSpan.style.color = line.c ? '' : 'var(--ink)';
+    out.appendChild(activeSpan);
+  }
+  if(ci < text.length){
+    activeSpan.textContent += text[ci];
+    ci++;
+    setTimeout(typeNext, line.c ? 20 : 45);
+  } else {
+    ci = 0; li++;
+    setTimeout(typeNext, line.d);
+  }
+}
+typeNext();
+
+// ---- scroll reveal ----
+const io = new IntersectionObserver((entries)=>{
+  entries.forEach(e=>{ if(e.isIntersecting) e.target.classList.add('show'); });
+},{threshold:.15});
+document.querySelectorAll('.reveal').forEach(el=>io.observe(el));
+
+// ---- pipeline spine active state ----
+const sectionIds = ['about','skills','projects','changelog','experience','contact'];
+const spineIO = new IntersectionObserver((entries)=>{
+  entries.forEach(entry=>{
+    const id = entry.target.id;
+    const dot = document.querySelector(`[data-stage="${id}"] .spine-dot`);
+    const label = document.querySelector(`[data-stage="${id}"] .stage-label`);
+    if(entry.isIntersecting){ dot?.classList.add('active'); label?.classList.add('active'); }
+    else { dot?.classList.remove('active'); label?.classList.remove('active'); }
+  });
+},{threshold:.4});
+sectionIds.forEach(id=>{ const el = document.getElementById(id); if(el) spineIO.observe(el); });
+
+// ---- skills data ----
+const skillGroups = [
+  { title:'CI/CD', items:['Jenkins','GitHub Actions','GitLab CI','ArgoCD'] },
+  { title:'Containers', items:['Docker','Kubernetes','Helm'] },
+  { title:'Cloud', items:['AWS','Azure','GCP'] },
+  { title:'IaC', items:['Terraform','Ansible','CloudFormation'] },
+  { title:'Monitoring', items:['Prometheus','Grafana','ELK Stack'] },
+  { title:'Scripting', items:['Bash','Python','Go'] },
+];
+const skillsGrid = document.getElementById('skills-grid');
+skillGroups.forEach(g=>{
+  const div = document.createElement('div');
+  div.className = 'reveal panel p-5';
+  div.innerHTML = `<p class="mono text-xs accent-orange mb-3">${g.title}</p>
+    <div class="flex flex-wrap gap-2">${g.items.map(i=>`<span class="badge">${i}</span>`).join('')}</div>`;
+  skillsGrid.appendChild(div);
+});
+
+// ---- projects data ----
+const projects = [
+  { name:'ci-pipeline-templates', desc:'Reusable GitHub Actions workflows for build, test, and multi-env deploy with rollback.', tech:['GitHub Actions','Docker','AWS ECS'], status:'passing' },
+  { name:'k8s-microservice-stack', desc:'Local-to-prod Kubernetes setup with Helm charts, autoscaling, and Prometheus/Grafana monitoring.', tech:['Kubernetes','Helm','Prometheus'], status:'passing' },
+  { name:'infra-as-code-aws', desc:'Terraform modules provisioning a full VPC, ECS cluster, and RDS instance from a single apply.', tech:['Terraform','AWS','Bash'], status:'passing' },
+  { name:'log-pipeline-elk', desc:'Centralized logging pipeline shipping container logs into the ELK stack with alerting rules.', tech:['Elasticsearch','Logstash','Kibana'], status:'passing' },
+];
+const projGrid = document.getElementById('projects-grid');
+projects.forEach(p=>{
+  const div = document.createElement('div');
+  div.className = 'panel reveal card-hover';
+  div.innerHTML = `
+    <div class="panel-bar">
+      <span class="mono text-xs text-[var(--muted)]">${p.name}</span>
+      <span class="status-pill ml-auto"><span class="p"></span>${p.status}</span>
+    </div>
+    <div class="p-5">
+      <p class="text-sm text-[var(--muted)] mb-4">${p.desc}</p>
+      <div class="flex flex-wrap gap-2 mb-4">${p.tech.map(t=>`<span class="badge">${t}</span>`).join('')}</div>
+      <div class="flex gap-4 mono text-xs">
+        <a href="#" class="accent-teal hover:underline">view_repo →</a>
+        <a href="#" class="text-[var(--muted)] hover:text-[var(--ink)]">live_demo →</a>
+      </div>
+    </div>`;
+  projGrid.appendChild(div);
+});
+
+// ---- experience log ----
+const logs = [
+  { t:'2025-09', msg:'AWS Certified Solutions Architect — Associate', tag:'CERT', color:'accent-teal' },
+  { t:'2025-03', msg:'Started as Junior DevOps Engineer — built CI pipelines for 6 microservices', tag:'ROLE', color:'accent-green' },
+  { t:'2024-11', msg:'Certified Kubernetes Administrator (CKA)', tag:'CERT', color:'accent-teal' },
+  { t:'2024-06', msg:'DevOps Intern — migrated legacy deploys to Docker + GitHub Actions', tag:'ROLE', color:'accent-green' },
+];
+document.getElementById('log-lines').innerHTML = logs.map(l=>
+  `<div><span class="text-[var(--muted)]">[${l.t}]</span> <span class="${l.color}">${l.tag}</span> ${l.msg}</div>`
+).join('');
+
+// ---- milestone revisions (edit by hand whenever you ship something notable) ----
+const milestones = [
+  { rev:'C', date:'2026-08', desc:'Rebuilt site theme (blueprint), added live changelog section.' },
+  { rev:'B', date:'2026-03', desc:'Added Kubernetes + Terraform projects, new skills grid.' },
+  { rev:'A', date:'2025-11', desc:'Initial portfolio launch on Netlify.' },
+];
+document.getElementById('rev-table-body').innerHTML = milestones.map(m=>
+  `<tr><td class="mono accent-orange font-semibold">${m.rev}</td><td class="mono text-[var(--muted)]">${m.date}</td><td>${m.desc}</td></tr>`
+).join('');
+
+/* ---- live GitHub commit data ----
+   Uses the public GitHub REST API (no auth needed for public repos,
+   but rate-limited to 60 req/hour per IP). Total commit count is
+   derived from the Link header's last-page number, a common trick
+   since GitHub doesn't expose a direct "count" field. */
+async function loadGithubActivity(){
+  const feedEl = document.getElementById('commit-feed');
+  const statusEl = document.getElementById('gh-status');
+  try{
+    // recent commits for the activity feed
+    const recentRes = await fetch(`https://api.github.com/repos/${GITHUB_USER}/${GITHUB_REPO}/commits?per_page=6`);
+    if(!recentRes.ok) throw new Error('repo not found or rate-limited');
+    const recent = await recentRes.json();
+
+    feedEl.innerHTML = recent.map(c => {
+      const date = new Date(c.commit.author.date).toISOString().slice(0,10);
+      const msg = c.commit.message.split('\n')[0];
+      const sha = c.sha.slice(0,7);
+      return `<div class="mb-1"><span class="text-[var(--muted)]">[${date}]</span> <span class="accent-orange">${sha}</span> ${msg}</div>`;
+    }).join('');
+
+    // total commit count via Link header pagination trick
+    const countRes = await fetch(`https://api.github.com/repos/${GITHUB_USER}/${GITHUB_REPO}/commits?per_page=1`);
+    const link = countRes.headers.get('Link');
+    let total = recent.length;
+    if(link){
+      const match = link.match(/&page=(\d+)>; rel="last"/);
+      if(match) total = parseInt(match[1], 10);
+    }
+
+    const version = `v1.${Math.floor(total/10)}.${total % 10}`;
+    document.getElementById('cl-commits').textContent = total;
+    document.getElementById('cl-version').textContent = version;
+    document.getElementById('stamp-rev').textContent = version;
+    document.getElementById('stamp-date').textContent = recent[0] ? new Date(recent[0].commit.author.date).toISOString().slice(0,10) : '—';
+
+    statusEl.innerHTML = '<span class="p"></span>live';
+  } catch(err){
+    // fallback so the section still looks complete before you've set your own repo,
+    // or if the GitHub API rate-limit is hit
+    feedEl.innerHTML = `<div class="text-[var(--muted)]">Couldn't reach GitHub (set GITHUB_USER / GITHUB_REPO above, or you've hit the API rate limit). Showing placeholder data.</div>
+      <div class="mt-2">[2026-08-12] <span class="accent-orange">a1b2c3d</span> Rebuild portfolio with blueprint theme</div>
+      <div>[2026-08-05] <span class="accent-orange">e4f5g6h</span> Add Terraform project card</div>
+      <div>[2026-07-28] <span class="accent-orange">i7j8k9l</span> Fix mobile nav overflow</div>`;
+    document.getElementById('cl-commits').textContent = '128';
+    document.getElementById('cl-version').textContent = 'v1.2.8';
+    document.getElementById('stamp-rev').textContent = 'v1.2.8';
+    document.getElementById('stamp-date').textContent = '2026-08-12';
+    statusEl.classList.add('fail');
+    statusEl.innerHTML = '<span class="p"></span>offline';
+  }
+}
+loadGithubActivity();
+</script>
+</body>
+</html>
