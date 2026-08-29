@@ -80,7 +80,7 @@ function ProjectCard({ p }) {
 
 export default function Projects() {
   return (
-    <section id="projects" className="section-band [band-x] reveal">
+    <section id="projects" className="section band-amber reveal">
       <div className="gradient-bar" />
       <h2 className="text-3xl font-bold mb-8">Projects</h2>
       <div className="grid md:grid-cols-2 gap-6">
