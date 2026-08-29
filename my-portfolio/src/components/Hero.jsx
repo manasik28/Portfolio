@@ -6,7 +6,7 @@ const lines = [
   { text: "$ whoami", isOutput: false },
   { text: "your_name", isOutput: true },
   { text: "$ cat role.txt", isOutput: false },
-  { text: "Junior DevOps Engineer", isOutput: true },
+  { text: "Azure DevOps Engineer", isOutput: true },
 ];
 
 export default function Hero() {
@@ -53,18 +53,16 @@ export default function Hero() {
 
           <p className="text-2xl text-[var(--color-muted)] mb-1">Hi, I'm</p>
           <h1 className="text-6xl font-bold mb-4 leading-[1.05]">
-            <span>Your</span> <span className="hero-gradient">Name</span>
+            <span>Manasi</span> <span className="hero-gradient">Khairnar</span>
           </h1>
 
           <p className="text-lg mb-6">
-            <span className="text-[var(--color-accent-2)] font-medium">DevOps Trainee</span>
-            <span className="text-[var(--color-muted)]"> &nbsp;|&nbsp; Aspiring DevOps Engineer</span>
+            <span className="text-[var(--color-accent-2)] font-medium">Azure DevOps Engineer</span>
           </p>
 
           <p className="text-[var(--color-muted)] text-base leading-7 mb-8 max-w-md">
-            Learning and building with DevOps tools & technologies to automate, deploy and
-            monitor scalable applications. Passionate about cloud infrastructure, containers,
-            CI/CD and reliable deployments.
+            I’m a DevOps Engineer passionate about automating infrastructure, streamlining CI/CD, and building reliable cloud environments. 
+	Turning manual processes into scalable, efficient solutions is what I enjoy most.
           </p>
 
           <div className="flex flex-wrap gap-3 mb-8">
@@ -83,7 +81,7 @@ export default function Hero() {
           <div className="flex gap-3 mb-8">
 	<a href="https://github.com/manasik28" target="_blank" rel="noreferrer" className="icon-btn"><FaGithub size={18} /></a>
 	<a href="https://www.linkedin.com/in/manasi-khairnar-a50731212/" target="_blank" rel="noreferrer" className="icon-btn"><FaLinkedin size={18} /></a>
-            <a href="mailto:you@example.com" className="icon-btn"><Mail size={18} /></a>
+            <a href="mailto:manasikhairnar@gmail.com" className="icon-btn"><Mail size={18} /></a>
           </div>
 
           <div className="flex flex-wrap gap-3">
@@ -138,7 +136,7 @@ export default function Hero() {
       {/* terminal typing card, kept from earlier build, tucked below the fold of this section */}
       <div className="max-w-6xl mx-auto mt-14">
         <div className="card p-6 font-mono text-sm max-w-md">
-          {rendered.map((line, i) => (
+          {rendered.slice(0, lines.length).map((line, i) => (
             <div key={i} className={lines[i]?.isOutput ? "text-[var(--color-accent-2)]" : "text-[var(--color-ink)]"}>
               {line}
             </div>
