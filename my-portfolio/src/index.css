@@ -485,3 +485,19 @@ html {
   transform: translateY(-2px);
   box-shadow: 0 6px 16px -6px rgba(0, 183, 195, 0.6);
 }
+
+/* fill the empty side of each timeline row with a faint decorative icon */
+.timeline-decoration {
+  display: flex;
+  align-items: center;
+  opacity: 0.08;
+  color: var(--color-accent-2);
+  transition: opacity .4s ease;
+}
+.timeline-row:hover .timeline-decoration { opacity: 0.16; }
+.timeline-row.side-left .timeline-decoration { grid-column: 3; justify-content: flex-start; padding-left: 2rem; }
+.timeline-row.side-right .timeline-decoration { grid-column: 1; justify-content: flex-end; padding-right: 2rem; }
+
+@media (max-width: 768px) {
+  .timeline-decoration { display: none; }
+}
